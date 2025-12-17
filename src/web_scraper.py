@@ -6,7 +6,7 @@ a .txt file
 
 import re 
 import requests 
-import time 
+from datetime import date
 import pandas as pd
 from bs4 import BeautifulSoup
 

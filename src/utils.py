@@ -25,18 +25,6 @@ def load_words(word_file: str) -> pd.DataFrame:
 
     return df
 
-def get_letter(w: str, idx: int) -> str:
-    """return letter at indexed position.
-
-    args:
-        w (str): word to parse.
-        idx (int): index position sought.
-
-    returns:
-        str: single letter at idx position.
-    """
-    return w[idx]
-
 def get_pos(word: str) -> str:
     """return word part of speech.
 
@@ -111,18 +99,21 @@ def prep_wordle_df(word_file: str) -> pd.DataFrame:
     returns:
         DataFrame: loaded and prepped pandas dataframe.
     """
-    df = load_words(word_file)
-
-    df["first"] = df["answer"].apply(lambda x: get_letter(x, 0))
-    df["second"] = df["answer"].apply(lambda x: get_letter(x, 1))
-    df["thid"] = df["answer"].apply(lambda x: get_letter(x, 2))
-    df["fourth"] = df["answer"].apply(lambda x: get_letter(x, 3))
-    df["fifth"] = df["answer"].apply(lambda x: get_letter(x, 4))
-    df["pos"] = df["answer"].apply(lambda x: get_pos(x))
-    df["tag"] = df["answer"].apply(lambda x: get_tag(x))
-    df["is_stop"] = df["answer"].apply(lambda x: is_stop(x))
-    df["bigrams"] = df["answer"].apply(lambda x: get_ngrams(x, 2))
-    df["trigrams"] = df["answer"].apply(lambda x: get_ngrams(x, 3))
-    df["letter_counts"] = df["answer"].apply(lambda x: letter_counts(x))
+    df = (
+        load_words(word_file)
+        .assign(
+            first=lambda d: d["answer"].str[0],
+            second=lambda d: d["answer"].str[1],
+            third=lambda d: d["answer"].str[2],
+            fourth=lambda d: d["answer"].str[3],
+            fifth=lambda d: d["answer"].str[4],
+            pos=lambda d: d["answer"].apply(get_pos),
+            tag=lambda d: d["answer"].apply(get_tag),
+            is_stop=lambda d: d["answer"].apply(is_stop),
+            bigrams=lambda d: d["answer"].apply(lambda x: get_ngrams(x, 2)),
+            trigrams=lambda d: d["answer"].apply(lambda x: get_ngrams(x, 3)),
+            letter_counts=lambda d: d["answer"].apply(letter_counts)
+        )
+    )
 
     return df

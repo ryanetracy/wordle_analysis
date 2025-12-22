@@ -4,6 +4,7 @@ helper functions for loading and preprocessing data
 """
 
 import pandas as pd
+from collections import Counter
 import spacy
 
 nlp = spacy.load("en_core_web_md")
@@ -75,6 +76,32 @@ def is_stop(word: str) -> bool:
     token = nlp(word)[0]
     return token.is_stop
 
+def letter_counts(word: str) -> dict:
+    """get counts of each letter in the word.
+
+    args:
+        word (str): wordle answer.
+
+    returns:
+        dict: dictionary containing letter frequencies > 1.
+    """
+    word_list = [",".join(l) for l in word]
+    count_dict = dict(Counter(word_list))
+
+    return {k: v for k, v in count_dict.items() if v > 1}
+
+def get_ngrams(word: str, n: int) -> list[str]:
+    """
+    """
+    w = word.strip().upper()
+    if n <= 0:
+        raise ValueError("n must be <= 1")
+
+    if len(w) < n:
+        return []
+
+    return [w[i:i+n] for i in range(len(w) - n + 1)]
+
 def prep_wordle_df(word_file: str) -> pd.DataFrame:
     """wrapper for loading and prepping wordle data.
 
@@ -94,5 +121,8 @@ def prep_wordle_df(word_file: str) -> pd.DataFrame:
     df["pos"] = df["answer"].apply(lambda x: get_pos(x))
     df["tag"] = df["answer"].apply(lambda x: get_tag(x))
     df["is_stop"] = df["answer"].apply(lambda x: is_stop(x))
+    df["bigrams"] = df["answer"].apply(lambda x: get_ngrams(x, 2))
+    df["trigrams"] = df["answer"].apply(lambda x: get_ngrams(x, 3))
+    df["letter_counts"] = df["answer"].apply(lambda x: letter_counts(x))
 
     return df
